@@ -490,17 +490,21 @@
       },
     });
 
-    // OS distribution
+    // OS distribution (with Mac OS highlighting)
     const osEntries = Object.entries(AUDIT.osDist).sort((a, b) => b[1] - a[1]);
+    const osLabels = osEntries.map(e => e[0]);
+    const osVals = osEntries.map(e => e[1]);
+    const isOsBad = l => l === 'Mac OS';
+
     chartInstances.os = new Chart($('#canvasOS'), {
       type: 'bar',
       data: {
-        labels: osEntries.map(e => e[0]),
+        labels: osLabels,
         datasets: [{
           label: 'Count',
-          data: osEntries.map(e => e[1]),
-          backgroundColor: 'rgba(6, 182, 212, 0.6)',
-          borderColor: 'rgba(6, 182, 212, 0.9)',
+          data: osVals,
+          backgroundColor: osLabels.map(l => isOsBad(l) ? 'rgba(239, 68, 68, 0.7)' : 'rgba(6, 182, 212, 0.6)'),
+          borderColor: osLabels.map(l => isOsBad(l) ? 'rgba(239, 68, 68, 1)' : 'rgba(6, 182, 212, 0.9)'),
           borderWidth: 1,
           borderRadius: 4,
         }],
@@ -508,13 +512,73 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              afterLabel: ctx => isOsBad(ctx.label) ? '⚠ Inconsistent naming (should be macOS)' : '',
+            },
+          },
+        },
         scales: {
           y: { title: { display: true, text: 'Count' }, grid: { color: 'rgba(255,255,255,0.04)' } },
           x: { grid: { display: false } },
         },
       },
     });
+
+    // Touchscreen Distribution (Pie)
+    const ctxTouch = $('#canvasTouchscreen')?.getContext('2d');
+    if (ctxTouch && AUDIT.touchDist) {
+      chartInstances.touchscreen = new Chart(ctxTouch, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(AUDIT.touchDist),
+          datasets: [{
+            data: Object.values(AUDIT.touchDist),
+            backgroundColor: ['rgba(245, 158, 11, 0.6)', 'rgba(59, 130, 246, 0.6)'],
+            borderColor: ['rgba(245, 158, 11, 0.9)', 'rgba(59, 130, 246, 0.9)'],
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right' },
+          },
+        },
+      });
+    }
+
+    // CPU Brand distribution
+    const ctxCPU = $('#canvasCPUBrand')?.getContext('2d');
+    if (ctxCPU && AUDIT.cpuDist) {
+      const cpuEntries = Object.entries(AUDIT.cpuDist).sort((a, b) => b[1] - a[1]);
+      chartInstances.cpuBrand = new Chart(ctxCPU, {
+        type: 'bar',
+        data: {
+          labels: cpuEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Count',
+            data: cpuEntries.map(e => e[1]),
+            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+            borderColor: 'rgba(59, 130, 246, 0.9)',
+            borderWidth: 1,
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { title: { display: true, text: 'Count' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
   }
 
   // ============================================================
@@ -600,6 +664,44 @@
         },
       },
     });
+
+    // Price vs RAM scatter
+    const ctxPR = $('#canvasPriceRAM')?.getContext('2d');
+    if (ctxPR) {
+      const prData = DATASET
+        .filter(r => r.Ram != null && r.Price != null && r.Ram < 128 && r.Price > 1)
+        .map(r => ({ x: r.Ram, y: r.Price, company: r.Company }));
+
+      chartInstances.priceRAM = new Chart(ctxPR, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Laptops',
+            data: prData,
+            backgroundColor: 'rgba(245, 158, 11, 0.4)',
+            borderColor: 'rgba(245, 158, 11, 0.6)',
+            pointRadius: 4,
+            pointHoverRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.raw.company} | RAM: ${ctx.raw.x}GB | ₹${fmt(ctx.raw.y)}`,
+              },
+            },
+          },
+          scales: {
+            x: { title: { display: true, text: 'RAM (GB)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { title: { display: true, text: 'Price (₹)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          },
+        },
+      });
+    }
 
     // Median price by company (top 10)
     const cleanData = DATASET.filter(r => r.Price != null && r.Price > 1 && !['Delll', 'H P', 'Lenovoo'].includes(r.Company));

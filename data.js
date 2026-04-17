@@ -26,7 +26,7 @@ const DATASET = (() => {
   ];
 
   const types = ['Notebook', 'Notebook', 'Notebook', 'Gaming', 'Gaming', 'Ultrabook', 'Ultrabook', '2 in 1 Convertible', 'Workstation', 'Netbook'];
-  const oses = ['Windows 10', 'Windows 10', 'Windows 10', 'Windows 10', 'macOS', 'macOS', 'Linux', 'Windows 7', 'Chrome OS', 'No OS'];
+  const oses = ['Windows 10', 'Windows 10', 'Windows 10', 'Windows 10', 'macOS', 'macOS', 'Linux', 'Windows 7', 'Chrome OS', 'No OS', 'Mac OS'];
   const cpuBrands = ['Intel Core i5', 'Intel Core i7', 'Intel Core i3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'Intel Celeron', 'Intel Pentium'];
   const gpuBrands = ['Intel HD Graphics', 'Intel UHD Graphics', 'Nvidia GTX 1050', 'Nvidia GTX 1060', 'Nvidia GTX 1080', 'AMD Radeon 530', 'AMD Radeon RX 560', 'Nvidia MX150'];
   const ramValues = [2, 4, 4, 4, 8, 8, 8, 8, 8, 16, 16, 16, 32, 64];
@@ -166,6 +166,21 @@ const AUDIT = (() => {
   const rams = DATASET.filter(r => r.Ram !== null && r.Ram !== 1024).map(r => r.Ram);
   const weights = DATASET.filter(r => r.Weight !== null && r.Weight !== 99).map(r => r.Weight);
 
+  // CPU Brand distribution
+  const cpuDist = {};
+  DATASET.forEach(r => {
+    if (r.CPU) {
+      const brand = r.CPU.split(' ')[0]; // Extract 'Intel', 'AMD', etc.
+      cpuDist[brand] = (cpuDist[brand] || 0) + 1;
+    }
+  });
+
+  // Touchscreen distribution
+  const touchDist = {};
+  DATASET.forEach(r => {
+    if (r.Touchscreen) touchDist[r.Touchscreen] = (touchDist[r.Touchscreen] || 0) + 1;
+  });
+
   return {
     total,
     columns: columns.length,
@@ -179,6 +194,8 @@ const AUDIT = (() => {
     companyDist,
     osDist,
     typeDist,
+    cpuDist,
+    touchDist,
     prices,
     rams,
     weights,

@@ -102,18 +102,21 @@
     <div class="chart-grid chart-grid--3">
       <div class="chart-card animate-in">
         <div class="chart-card__title"><span class="dot dot--red"></span> Price Distribution (Box Plot)</div>
-        <div class="chart-container" id="chartPriceBox"></div>
-        <canvas id="canvasPriceBox"></canvas>
+        <div class="chart-container" id="chartPriceBox">
+          <canvas id="canvasPriceBox"></canvas>
+        </div>
       </div>
       <div class="chart-card animate-in">
         <div class="chart-card__title"><span class="dot dot--red"></span> RAM Distribution (Box Plot)</div>
-        <div class="chart-container" id="chartRAMBox"></div>
-        <canvas id="canvasRAMBox"></canvas>
+        <div class="chart-container" id="chartRAMBox">
+          <canvas id="canvasRAMBox"></canvas>
+        </div>
       </div>
       <div class="chart-card animate-in">
         <div class="chart-card__title"><span class="dot dot--amber"></span> Weight vs RAM (Scatter)</div>
-        <div class="chart-container" id="chartWeightRAM"></div>
-        <canvas id="canvasWeightRAM"></canvas>
+        <div class="chart-container" id="chartWeightRAM">
+          <canvas id="canvasWeightRAM"></canvas>
+        </div>
       </div>
     </div>
     <!-- Outlier table -->
@@ -240,9 +243,23 @@
         </div>
       </div>
       <div class="chart-card animate-in">
-        <div class="chart-card__title"><span class="dot dot--cyan"></span> OS Distribution</div>
+        <div class="chart-card__title"><span class="dot dot--cyan"></span> OS Distribution (Inconsistency Check)</div>
         <div class="chart-container chart-container--tall">
           <canvas id="canvasOS"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="chart-grid chart-grid--2" style="margin-top:20px;">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--amber"></span> Touchscreen Distribution (Pie)</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasTouchscreen"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--blue"></span> CPU Brand Distribution</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasCPUBrand"></canvas>
         </div>
       </div>
     </div>
@@ -255,7 +272,7 @@
       <span class="icon">📈</span>
       Visual & Trend Analysis
     </h2>
-    <div class="chart-grid chart-grid--2">
+    <div class="chart-grid chart-grid--3">
       <div class="chart-card animate-in">
         <div class="chart-card__title"><span class="dot dot--blue"></span> Price Distribution (Histogram)</div>
         <div class="chart-container chart-container--tall">
@@ -266,6 +283,12 @@
         <div class="chart-card__title"><span class="dot dot--green"></span> Weight vs Price (Scatter)</div>
         <div class="chart-container chart-container--tall">
           <canvas id="canvasWeightPrice"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--amber"></span> Price vs RAM (Scatter Audit)</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasPriceRAM"></canvas>
         </div>
       </div>
     </div>
