@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Quality Audit — Laptop Dataset Dashboard</title>
+  <meta name="description" content="Interactive Data Quality Audit Dashboard analyzing 1279 laptop records across 7 audit domains including outliers, duplicates, missing data, and more." />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header__badge">📊 Data Quality Audit Report</div>
+    <h1>Laptop Dataset Quality Dashboard</h1>
+    <p>Comprehensive audit of 1,279 records across 7 quality domains — identifying outliers, inconsistencies, and gaps.</p>
+  </header>
+
+  <!-- ===== NAV TABS ===== -->
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab nav-tab--active" data-section="all">All Sections</button>
+    <button class="nav-tab" data-section="overview">Overview</button>
+    <button class="nav-tab" data-section="outliers">Outliers</button>
+    <button class="nav-tab" data-section="formatting">Formatting</button>
+    <button class="nav-tab" data-section="duplicates">Duplicates</button>
+    <button class="nav-tab" data-section="missing">Missing Data</button>
+    <button class="nav-tab" data-section="categorical">Categorical</button>
+    <button class="nav-tab" data-section="trends">Trends</button>
+    <button class="nav-tab" data-section="insights">Insights</button>
+  </nav>
+
+  <!-- ===== FILTERS ===== -->
+  <div class="filters-bar" id="filtersBar">
+    <div class="filter-group">
+      <label for="filterCompany">Company</label>
+      <select id="filterCompany"><option value="all">All Companies</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="filterOS">Operating System</label>
+      <select id="filterOS"><option value="all">All OS</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="filterRAMMin">RAM Min (GB)</label>
+      <select id="filterRAMMin">
+        <option value="0">Any</option>
+        <option value="2">2</option>
+        <option value="4">4</option>
+        <option value="8">8</option>
+        <option value="16">16</option>
+        <option value="32">32</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="filterRAMMax">RAM Max (GB)</label>
+      <select id="filterRAMMax">
+        <option value="9999">Any</option>
+        <option value="4">4</option>
+        <option value="8">8</option>
+        <option value="16">16</option>
+        <option value="32">32</option>
+        <option value="64">64</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="filterPriceMax">Max Price (₹)</label>
+      <select id="filterPriceMax">
+        <option value="999999">Any</option>
+        <option value="30000">30,000</option>
+        <option value="50000">50,000</option>
+        <option value="75000">75,000</option>
+        <option value="100000">1,00,000</option>
+        <option value="150000">1,50,000</option>
+      </select>
+    </div>
+    <button class="filter-btn" id="applyFilters">Apply Filters</button>
+    <button class="filter-btn filter-btn--reset" id="resetFilters">Reset</button>
+  </div>
+
+  <!-- ===== 1. OVERVIEW ===== -->
+  <section class="section" id="sec-overview">
+    <h2 class="section__title">
+      <span class="section__number">1</span>
+      <span class="icon">📋</span>
+      Overview — Dataset Summary
+    </h2>
+    <div class="kpi-grid" id="kpiGrid">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- ===== 2. STATISTICAL ANALYSIS (OUTLIERS) ===== -->
+  <section class="section" id="sec-outliers">
+    <h2 class="section__title">
+      <span class="section__number">2</span>
+      <span class="icon">⚠️</span>
+      Statistical Analysis — Outlier Detection
+    </h2>
+    <div class="chart-grid chart-grid--3">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--red"></span> Price Distribution (Box Plot)</div>
+        <div class="chart-container" id="chartPriceBox"></div>
+        <canvas id="canvasPriceBox"></canvas>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--red"></span> RAM Distribution (Box Plot)</div>
+        <div class="chart-container" id="chartRAMBox"></div>
+        <canvas id="canvasRAMBox"></canvas>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--amber"></span> Weight vs RAM (Scatter)</div>
+        <div class="chart-container" id="chartWeightRAM"></div>
+        <canvas id="canvasWeightRAM"></canvas>
+      </div>
+    </div>
+    <!-- Outlier table -->
+    <div class="chart-card" style="margin-top: 20px;">
+      <div class="chart-card__title"><span class="dot dot--red"></span> Flagged Anomalies</div>
+      <table class="audit-table" id="outlierTable">
+        <thead>
+          <tr>
+            <th>Record ID</th>
+            <th>Company</th>
+            <th>RAM</th>
+            <th>Weight</th>
+            <th>Price</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="outlierTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 3. FORMATTING & STANDARDIZATION ===== -->
+  <section class="section" id="sec-formatting">
+    <h2 class="section__title">
+      <span class="section__number">3</span>
+      <span class="icon">🔤</span>
+      Data Formatting & Standardization
+    </h2>
+    <div class="chart-grid chart-grid--2">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--amber"></span> Inconsistent Company Names</div>
+        <table class="audit-table">
+          <thead>
+            <tr><th>Original (Before)</th><th></th><th>Corrected (After)</th><th>Occurrences</th><th>Impact</th></tr>
+          </thead>
+          <tbody id="formattingTableBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--green"></span> Before vs After Comparison</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasFormatting"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. DEDUPLICATION ===== -->
+  <section class="section" id="sec-duplicates">
+    <h2 class="section__title">
+      <span class="section__number">4</span>
+      <span class="icon">📑</span>
+      Deduplication Analysis
+    </h2>
+    <div class="kpi-grid" style="margin-bottom: 20px;">
+      <div class="kpi-card kpi-card--red animate-in">
+        <span class="kpi-card__icon">🔁</span>
+        <div class="kpi-card__value" id="kpiExactDups">0</div>
+        <div class="kpi-card__label">Exact Duplicates</div>
+      </div>
+      <div class="kpi-card kpi-card--amber animate-in">
+        <span class="kpi-card__icon">🔍</span>
+        <div class="kpi-card__value" id="kpiNearDups">0</div>
+        <div class="kpi-card__label">Near Duplicates</div>
+      </div>
+      <div class="kpi-card kpi-card--green animate-in">
+        <span class="kpi-card__icon">✅</span>
+        <div class="kpi-card__value" id="kpiCleanRecords">0</div>
+        <div class="kpi-card__label">Clean Records</div>
+      </div>
+    </div>
+    <div class="chart-grid chart-grid--2">
+      <div class="chart-card">
+        <div class="chart-card__title"><span class="dot dot--red"></span> Duplicate Records Sample</div>
+        <table class="audit-table">
+          <thead>
+            <tr><th>ID</th><th>Company</th><th>Type</th><th>RAM</th><th>Price</th><th>Status</th></tr>
+          </thead>
+          <tbody id="dupTableBody"></tbody>
+        </table>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card__title"><span class="dot dot--purple"></span> Duplication Breakdown</div>
+        <div class="chart-container">
+          <canvas id="canvasDupDonut"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. COMPLETENESS & MISSING DATA ===== -->
+  <section class="section" id="sec-missing">
+    <h2 class="section__title">
+      <span class="section__number">5</span>
+      <span class="icon">🕳️</span>
+      Completeness & Missing Data
+    </h2>
+    <div class="chart-grid chart-grid--2">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--red"></span> Missing Values per Column</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasMissing"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--blue"></span> Completeness Rate (%)</div>
+        <div id="completenessCards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. CATEGORICAL DATA QUALITY ===== -->
+  <section class="section" id="sec-categorical">
+    <h2 class="section__title">
+      <span class="section__number">6</span>
+      <span class="icon">📊</span>
+      Categorical Data Quality
+    </h2>
+    <div class="chart-grid chart-grid--2">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--purple"></span> Company Distribution</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasCompany"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--cyan"></span> OS Distribution</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasOS"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. VISUAL & TREND ANALYSIS ===== -->
+  <section class="section" id="sec-trends">
+    <h2 class="section__title">
+      <span class="section__number">7</span>
+      <span class="icon">📈</span>
+      Visual & Trend Analysis
+    </h2>
+    <div class="chart-grid chart-grid--2">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--blue"></span> Price Distribution (Histogram)</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasPriceHist"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--green"></span> Weight vs Price (Scatter)</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasWeightPrice"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="chart-grid chart-grid--2" style="margin-top:20px;">
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--amber"></span> Median Price by Company (Top 10)</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasMedianCompany"></canvas>
+        </div>
+      </div>
+      <div class="chart-card animate-in">
+        <div class="chart-card__title"><span class="dot dot--cyan"></span> Median Price by Laptop Type</div>
+        <div class="chart-container chart-container--tall">
+          <canvas id="canvasMedianType"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INSIGHTS PANEL ===== -->
+  <section class="section" id="sec-insights">
+    <h2 class="section__title">
+      <span class="section__number">💡</span>
+      Key Insights
+    </h2>
+    <div class="insights-panel">
+      <div class="insight-item">
+        <div class="insight-icon insight-icon--red">⚠️</div>
+        <div class="insight-text"><strong>Extreme outliers detected</strong> in RAM (1024 GB) and Weight (99 kg) — values physically impossible for laptops, indicating data entry errors.</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-icon--amber">🔤</div>
+        <div class="insight-text"><strong>Data inconsistency in company names</strong> affects grouping and aggregation — "Delll", "H P", "Lenovoo" must be standardized before analysis.</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-icon--blue">🕳️</div>
+        <div class="insight-text"><strong>Missing values present in critical numerical columns</strong> — RAM (40 missing), Weight (31 missing), Price (15 missing).</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-icon--purple">📑</div>
+        <div class="insight-text"><strong>Dataset contains duplicate and near-duplicate entries</strong> — 8 exact duplicates and 12 near-duplicates identified, inflating record count.</div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon insight-icon--green">📈</div>
+        <div class="insight-text"><strong>Price distribution shows multiple market segments</strong> — histogram reveals ~7 peaks from budget (₹15K) to premium (₹170K+) categories.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RECOMMENDATIONS ===== -->
+  <section class="section" id="sec-recommendations">
+    <h2 class="section__title">
+      <span class="section__number">✅</span>
+      Final Recommendations
+    </h2>
+    <div class="rec-grid">
+      <div class="rec-card animate-in">
+        <div class="rec-number">1</div>
+        <div class="rec-content">
+          <h4>Remove or Correct Outliers</h4>
+          <p>Fix impossible values like 1024 GB RAM, 99 kg Weight, and ₹1 Price. Use domain knowledge to cap or replace.</p>
+        </div>
+      </div>
+      <div class="rec-card animate-in">
+        <div class="rec-number">2</div>
+        <div class="rec-content">
+          <h4>Standardize Categorical Values</h4>
+          <p>Apply fuzzy matching to correct "Delll"→"Dell", "H P"→"HP", "Lenovoo"→"Lenovo" and similar typos.</p>
+        </div>
+      </div>
+      <div class="rec-card animate-in">
+        <div class="rec-number">3</div>
+        <div class="rec-content">
+          <h4>Handle Missing Values</h4>
+          <p>Use median imputation for numerical columns (RAM, Weight) and mode for categorical columns (OS, GPU).</p>
+        </div>
+      </div>
+      <div class="rec-card animate-in">
+        <div class="rec-number">4</div>
+        <div class="rec-content">
+          <h4>Remove Duplicate Records</h4>
+          <p>Drop exact duplicates immediately. Review near-duplicates manually and merge or remove as appropriate.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    Data Quality Audit Dashboard · Laptop Dataset · Generated April 2026
+  </footer>
+
+</div><!-- .dashboard -->
+
+<!-- ===== DRILL-DOWN OVERLAY ===== -->
+<div class="drill-overlay" id="drillOverlay">
+  <div class="drill-panel">
+    <div class="drill-panel__header">
+      <h2 id="drillTitle">Company Breakdown</h2>
+      <button class="drill-close" id="drillClose">✕</button>
+    </div>
+    <div id="drillContent"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
